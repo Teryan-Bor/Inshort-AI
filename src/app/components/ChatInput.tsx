@@ -2,11 +2,11 @@
 import { useEffect, useState, useRef } from "react";
 import "./chatInput.scss";
 
-type sendStatus = "idle" | "success" | "empty" | "loading";
+import type { sendStatus } from "../types";
 
 export const ChatInput = ({ onFetch }: {onFetch: (text: string) => Promise<void> }) => {
   const [text, setText] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<sendStatus>("idle");
   const ref = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {

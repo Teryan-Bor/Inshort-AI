@@ -1,18 +1,4 @@
-interface Task {
-  task: string; 
-  owner: string | null;
-  deadline: string | null
-};
-
-interface SummaryResult {
-  summary: string;
-  tasks: Task[];
-}
-
-type AssistantMessageProps = 
-  {status: "loading"}
-  | {status: "error"; message: string; onRetry: () => void}
-  | {status: "success"; data: SummaryResult}
+import type { AssistantMessageProps } from "../types";
 
 const baseStyles = `max-w-[75%] leading-6 w-max max-h-full h-max wrap-break-word self-start`
 
@@ -30,19 +16,17 @@ const AssistantMessage = (props: AssistantMessageProps) => {
     )
   }
 
-  const { summary, tasks } = props.data;
-
   return (
     <div className={baseStyles}>
       <h3 className="text-lg">Резюме встречи</h3>
-      <p>{summary}</p>
+      <p>{props.summary}</p>
 
       <h3 className="tex-lg">Задачи</h3>
-      {tasks.length === 0 ? (
+      {props.tasks.length === 0 ? (
         <p className="font-semibold">На встрече задач не обсуждалось</p>
       ) : (
         <ul>
-          {tasks.map((item, index) => (
+          {props.tasks.map((item, index) => (
             <li key={index} className="">
               {item.owner ? `${item.owner} - ` : "" }
               {item.task}
