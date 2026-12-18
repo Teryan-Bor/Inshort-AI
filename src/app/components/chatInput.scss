@@ -1,0 +1,20 @@
+.textarea {
+  &::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #4d7fff;
+
+    &:hover {
+      cursor: pointer;;
+      background: #2e50a4;
+    }
+  }
+
+  &::-webkit-scrollbar-track {
+  background-color: #ddd;
+  border: 1px solid #ccc;
+}
+}
