@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Meeting Summarizer
 
-## Getting Started
+Приложение принимает текст встречи, отправляет его в DeepSeek и возвращает краткое резюме и список задач с ответственными и дедлайнами. Фронтенд и бэкенд находятся в одном проекте на Next.js.
 
-First, run the development server:
+## Стек
+
+- **Next.js** (App Router): страница и серверный Route Handler
+- **React** с хуками `useState`, `useRef`, `useEffect`
+- **TypeScript**
+- **Tailwind CSS**
+- **openai** (SDK) с базовым URL DeepSeek, так как DeepSeek API совместим с форматом OpenAI
+
+## Структура проекта
+
+```
+app/
+├── api/
+│   └── summarize/
+│       └── route.ts      # серверный эндпоинт, запрос к DeepSeek
+├── components/
+│   ├── ChatInput.tsx     # поле ввода, валидация, кнопка отправки
+│   ├── UserMessage.tsx   # сообщение пользователя
+│   └── AssistantMessage.tsx  # ответ ассистента: загрузка, ошибка, результат
+└── page.tsx              # Home: список сообщений и запрос к API
+```
+
+## Требования
+
+- Node.js 20 или новее
+- npm (или другой менеджер пакетов)
+- API-ключ DeepSeek: получить можно на [platform.deepseek.com](https://platform.deepseek.com)
+
+## Установка зависимостей
+
+```bash
+npm install
+npm install openai
+```
+
+Если создаёте проект с нуля, зависимости Next.js, React, TypeScript и Tailwind ставятся командой:
+
+```bash
+npx create-next-app@latest meeting-summarizer --typescript --tailwind --app
+```
+
+## Переменные окружения
+
+Создайте файл `.env.local` в корне проекта:
+
+```bash
+DEEPSEEK_API_KEY=your_deepseek_api_key_here
+```
+
+Ключ используется только на сервере, в `app/api/summarize/route.ts`. В браузер он не попадает, потому что переменная без префикса `NEXT_PUBLIC_`.
+
+Файл `.env.local` не нужно коммитить. Он уже указан в `.gitignore` по умолчанию для Next.js.
+
+## Запуск
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+После этого приложение доступно на [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Для продакшн-сборки:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Как работает приложение
 
-To learn more about Next.js, take a look at the following resources:
+1. Пользователь вводит текст встречи в `ChatInput` и нажимает «Отправить».
+2. `ChatInput` проверяет, что текст не пустой. Если пусто, показывает подсказку и запрос не отправляет.
+3. Функция `fetchReq` в `Home` добавляет в список сообщение пользователя и отправляет `POST /api/summarize` с телом `{ "text": "..." }`.
+4. Route Handler формирует промпт, отправляет его в DeepSeek и просит вернуть JSON.
+5. Сервер проверяет ответ: пустой ответ или невалидный JSON приводят к ошибке 500.
+6. Фронтенд добавляет сообщение ассистента с резюме и задачами либо сообщение об ошибке с кнопкой «Повторить».
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Формат ответа API
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Успешный ответ (`200`):
 
-## Deploy on Vercel
+```json
+{
+  "summary": "Краткое резюме встречи",
+  "tasks": [
+    { "task": "Сделать дизайн", "owner": "Иван", "deadline": "15 января" },
+    { "task": "Обсудить бюджет", "owner": null, "deadline": null }
+  ]
+}
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Ошибка (`500`):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```json
+{ "error": "Модель вернула пустой ответ" }
+```
+
+## Технические решения
+
+- **Ключ API на сервере.** Запрос к DeepSeek идёт из Route Handler, поэтому ключ не попадает в клиентский код.
+- **Route Handler вместо отдельного бэкенда.** Фронтенд и API живут в одном проекте, поэтому не нужно настраивать CORS и второй сервер. Адрес `/api/summarize` относительный.
+- **OpenAI-совместимый SDK.** Для DeepSeek используется клиент `openai` с `baseURL` DeepSeek и ключом из `DEEPSEEK_API_KEY`.
+- **JSON-ответ от модели.** Промпт требует вернуть только JSON. Сервер парсит ответ в два шага: сначала проверяет, что строка не пустая, затем `JSON.parse` в отдельном `try`.
+- **Ошибки на сервере.** Любая ошибка в Route Handler возвращается с кодом 500 и текстом в поле `error`. Фронтенд по `response.ok` определяет неудачу и не показывает пустой результат как успешный.
+- **Состояние сообщений в `Home`.** Список сообщений хранится в одном месте и передаётся в компоненты. Каждое сообщение содержит собственный `status` и данные, поэтому старые сообщения не меняются при обновлении общего состояния.
+- **Типы сообщений.** `Message` описан как union по `role` (`user` или `assistant`), а варианты ассистента повторяют `AssistantMessageProps` по `status` (`loading`, `error`, `success`).
+- **Статус отправки в `ChatInput`.** Кнопка блокируется во время запроса. Ошибка сбрасывается при новом вводе.
+- **Автопрокрутка.** Пустой элемент в конце списка и `scrollIntoView` в `useEffect` держат последнее сообщение в поле зрения.
+
+## Тестирование
+
+Примеры входных текстов для проверки:
+
+1. Встреча с задачами: «Обсудили запуск лендинга. Иван отвечает за дизайн, дедлайн 15 января...»
+2. Встреча без задач: «Обсудили итоги квартала, конкретных поручений не давали.»
+3. Пустой ввод: кнопка не должна отправлять запрос.
+4. Ошибка сервера: неверный ключ или остановленный сервер. Должна появиться ошибка с кнопкой «Повторить».
+
+Статус и тело ответа удобно смотреть во вкладке Network браузера.
+
+## Возможные улучшения
+
+- Перенести типы `Message` и `Task` в отдельный файл `types.ts`.
+- Добавить сохранение истории чата в `localStorage`.
+- Вынести промпт в отдельную константу и покрыть тестами парсинг ответа.
+- Объединить AssistantMessage и UserMessage компоненты в один общий и рендерить по свойству role.
+- Создать компоненты для button и конструкций h3 и p.
+- Добавить менюбар с названием компании и menu-items, которые являются либо ссылками на страницы, либо якорями.
+- Улучшить стили всего приложения.
