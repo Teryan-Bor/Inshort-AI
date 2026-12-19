@@ -24,15 +24,13 @@ export const ChatInput = ({ onFetch }: { onFetch: (text: string) => Promise<void
   };
 
   const handleClick = async () => {
-    console.log("handleClick function");
-    
     if (!text || !text.trim()) {
       setStatus("empty");
       return;
     }
 
     setStatus("loading");
-
+  
     try {
       await onFetch(text);
       setText("");
@@ -68,11 +66,11 @@ export const ChatInput = ({ onFetch }: { onFetch: (text: string) => Promise<void
         </button>
       ) : (
         <button
-          className={buttonStyles}
+          className={`${buttonStyles} ${status === "loading" ? "opacity-75": ""}` }
           onClick={handleClick}
           disabled={status === "loading" ? true : false}
         >
-          Отправить
+          {status === "loading" ? "Идет запрос..." : "Отправить"} 
         </button>
       )}
     </div>

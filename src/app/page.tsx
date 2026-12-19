@@ -16,10 +16,6 @@ export default function Home() {
   }, [messages])
 
   const fetchReq = async (text: string) => {
-    console.log("Fetch request function");
-    
-    setStatus("loading");
-
     setMessages((prev) => [
       ...prev,
       { id: crypto.randomUUID(), role: "user", text: text, tasks: null },
