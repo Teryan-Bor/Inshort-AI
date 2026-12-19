@@ -18,7 +18,7 @@ export const ChatInput = ({ onFetch }: { onFetch: (text: string) => Promise<void
     el.style.height = `${el.scrollHeight}px`;
   }, [text]);
 
-  const handleChange = (e) => {
+  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setStatus("idle");
     setText(e.target.value);
   };
