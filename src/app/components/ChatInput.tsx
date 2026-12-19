@@ -4,10 +4,12 @@ import "./chatInput.scss";
 
 import type { sendStatus } from "../types";
 
-export const ChatInput = ({ onFetch }: {onFetch: (text: string) => Promise<void> }) => {
+export const ChatInput = ({ onFetch }: { onFetch: (text: string) => Promise<void>; }) => {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<sendStatus>("idle");
   const ref = useRef<HTMLTextAreaElement>(null);
+
+  const buttonStyles = 'shrink-0 rounded-lg bg-amber-600 px-4 py-2 cursor-pointer text-zinc-900 transition ease-linear hover:bg-amber-500'
 
   useEffect(() => {
     const el = ref.current;
@@ -22,6 +24,8 @@ export const ChatInput = ({ onFetch }: {onFetch: (text: string) => Promise<void>
   };
 
   const handleClick = async () => {
+    console.log("handleClick function");
+    
     if (!text || !text.trim()) {
       setStatus("empty");
       return;
@@ -34,9 +38,10 @@ export const ChatInput = ({ onFetch }: {onFetch: (text: string) => Promise<void>
       setText("");
       setStatus("success");
     } catch (error) {
-      console.error(error);
-      setStatus("idle");
-    } 
+      const message = error instanceof Error ? error.message : "Ошибка при fetch";
+      setStatus("error");
+      console.error(message, error);
+    }
   };
 
   return (
@@ -47,20 +52,29 @@ export const ChatInput = ({ onFetch }: {onFetch: (text: string) => Promise<void>
         onChange={handleChange}
         rows={1}
         placeholder="Вставьте текст встречи…"
-        className="textarea flex-1 resize-none bg-transparent outline-none max-h-60 overflow-y-auto"
+        className="textarea flex-1 resize-none bg-transparent outline-none max-h-60 overflow-y-auto self-center"
       />
       {status === "empty" && (
-        <p className="text-red-600 font-semibold py-0.5">
+        <p className="text-red-600 font-semibold py-0.5 self-center">
           Пожалуйста, введите текст
         </p>
       )}
-      <button
-        className="shrink-0 rounded-lg bg-amber-600 px-4 py-2 cursor-pointer text-zinc-900 transition ease-linear hover:bg-amber-500 "
-        onClick={handleClick}
-        disabled={status === "loading" ? true : false}
-      >
-        Отправить
-      </button>
+      {status === "error" ? (
+        <button
+          className={buttonStyles}
+          onClick={handleClick}
+        >
+          Повторить Отправку
+        </button>
+      ) : (
+        <button
+          className={buttonStyles}
+          onClick={handleClick}
+          disabled={status === "loading" ? true : false}
+        >
+          Отправить
+        </button>
+      )}
     </div>
   );
 };

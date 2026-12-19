@@ -33,3 +33,24 @@ body {
   }
 }
 
+.messages-wrapper::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.messages-wrapper::-webkit-scrollbar-thumb {
+  background: #182e86;
+  cursor: pointer;
+}
+
+.messages-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #0f1743;
+}
+
+.messages-wrapper::-webkit-scrollbar-track {
+  background-color: #969696;
+  border: 1px solid #6b6b6b
+}
+
+
+

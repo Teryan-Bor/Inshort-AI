@@ -6,15 +6,15 @@
 
   &::-webkit-scrollbar-thumb {
     background: #4d7fff;
+    cursor: pointer;
 
     &:hover {
-      cursor: pointer;;
       background: #2e50a4;
     }
   }
 
   &::-webkit-scrollbar-track {
-  background-color: #ddd;
-  border: 1px solid #ccc;
-}
+    background-color: #ddd;
+    border: 1px solid #ccc;
+  }
 }

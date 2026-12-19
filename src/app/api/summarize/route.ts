@@ -48,15 +48,28 @@ export async function POST(request: Request) {
 
   try {
     const response = await openai.chat.completions.create(params);
-    const raw = response.choices[0]?.message?.content ?? "";
+    const raw = response?.choices[0]?.message?.content ?? "";
     console.log(raw, " => raw");
-    const result = JSON.parse(raw);
+
+    if (!raw.trim()) {
+      throw new Error("Модель вернула пустой ответ");
+    }
+
+    let result;
+
+    try {
+      result = JSON.parse(raw);
+    } catch {
+      throw new Error("Модель вернула невалидный JSON");
+    }
 
     const tasks = Array.isArray(result.tasks) ? result.tasks : [];
     const summary = typeof result.summary === "string" ? result.summary : "";
 
     return NextResponse.json({ summary, tasks });
   } catch (error) {
-    return NextResponse.json({ error: error }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Неизвестная ошибка";
+    console.error(message, error);
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

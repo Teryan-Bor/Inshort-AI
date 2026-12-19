@@ -1,41 +1,47 @@
 import type { AssistantMessageProps } from "../types";
 
-const baseStyles = `max-w-[75%] leading-6 w-max max-h-full h-max wrap-break-word self-start`
+const baseStyles = `max-w-[75%] leading-6 w-max max-h-full h-max wrap-break-word self-start`;
 
 const AssistantMessage = (props: AssistantMessageProps) => {
-  if(props.status === "loading") {
-    return <div className={baseStyles}>Ищу резюме и задачи...</div>
+  if (props.status === "idle") return null;
+
+  if (props.status === "loading") {
+    return <div className={baseStyles}>Ищу резюме и задачи...</div>;
   }
 
-  if(props.status === "error") {
+  if (props.status === "error") {
     return (
       <div className={baseStyles}>
-        <p>{props.message}</p>
-        <button className="rounded-2xl bg-blue-900 text-white w-max p-2.5 transition ease-linear delay-300 hover:bg-blue-800 " onClick={props.onRetry}>Повторить</button>
+        <p>Ошибка, попробуйте снова</p>
       </div>
-    )
+    );
   }
 
-  return (
-    <div className={baseStyles}>
-      <h3 className="text-lg">Резюме встречи</h3>
-      <p>{props.summary}</p>
+  const { text, tasks } = props;
 
-      <h3 className="tex-lg">Задачи</h3>
-      {props.tasks.length === 0 ? (
-        <p className="font-semibold">На встрече задач не обсуждалось</p>
-      ) : (
-        <ul>
-          {props.tasks.map((item, index) => (
-            <li key={index} className="">
-              {item.owner ? `${item.owner} - ` : "" }
-              {item.task}
-              {item.deadline ? `, до ${item.deadline}` : ""}
-            </li>
-          ))}
-        </ul>
-      )
-      }
+  return (
+    <div className={`${baseStyles} flex flex-col gap-1.5`}>
+      <div className="flex flex-col gap-1">
+        <h3 className="text-3xl">Резюме встречи</h3>
+        <p>{text}</p>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <h3 className="text-2xl">Задачи</h3>
+        {tasks === null || tasks.length === 0 ? (
+          <p className="font-semibold">На встрече задач не обсуждалось</p>
+        ) : (
+          <ul className="list-disc ml-5">
+            {tasks.map((item, index) => (
+              <li key={index} className="">
+                {item.owner ? `${item.owner} - ` : ""}
+                {item.task}
+                {item.deadline ? `, до ${item.deadline}` : ""}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 };
